@@ -178,7 +178,10 @@
 
   <h2 id="supply-chain">Updates and the supply chain</h2>
   <dl class="fields">
-    <div><dt>Image</dt><dd>All seven base images in the Dockerfile are pinned by digest. Go builds run with <code>GOTOOLCHAIN=local</code>, <code>GOFLAGS=-mod=readonly</code> and <code>go mod verify</code>; .NET restores in locked mode from committed lock files, with NuGet's vulnerability audit failing the build. Google Chrome's apt key is accepted only if its fingerprint is <code>EB4C 1BFD 4F04 2F6D DDCC EC91 7721 F63B D38B 4796</code>.</dd></div>
+    <div><dt>Image</dt><dd>All seven base images in the Dockerfile are pinned by digest. Go builds run with <code>GOTOOLCHAIN=local</code>, <code>GOFLAGS=-mod=readonly</code> and <code>go mod verify</code>; .NET restores in locked mode from committed lock files, with NuGet's vulnerability audit failing the build. Google Chrome's apt key is accepted only if its fingerprint is <code>EB4C 1BFD 4F04 2F6D DDCC EC91 7721 F63B D38B 4796</code>. Every image is signed keylessly with cosign: Sigstore certifies the build's GitHub identity and records the signature in its public log, and <code>latest</code> moves only to an image the image workflow signed on <code>main</code>. To check one:
+      <pre><code>cosign verify ghcr.io/wrenchware/messages-server:latest \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity https://github.com/wrenchware/native-messages-windows/.github/workflows/messages-server.yml@refs/heads/main</code></pre></dd></div>
     <div><dt>Builds</dt><dd>Workflows run only on pushes to the main branch, a schedule or a manual run, never on pull requests or forks. Every action is pinned to a commit and the repository allows only GitHub's own actions and three Docker ones. The build runner reaches BuildKit through its socket alone, with no Docker socket. Dependencies are reviewed weekly; <code>govulncheck</code> finds no reachable vulnerability and <code>dotnet list package --vulnerable</code> none, as of this page's date.</dd></div>
     <div><dt>Linux packages</dt><dd>Each release package has an SSH signature (<code>ssh-keygen -Y</code>, namespace <code>message-link-package</code>). The nightly updater and <code>install-proxmox.sh</code> check the <code>.sha256</code> and then the signature against the key they carry, before anything is stopped. To check one yourself:
       <pre><code>printf 'message-link-release ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIASDuy6t9lRx7d8PjcN7n7aYxvFR9AJkzDQA1z1huRWg\n' &gt; allowed_signers
@@ -191,11 +194,11 @@ ssh-keygen -Y verify -f allowed_signers -I message-link-release \
   <ul>
     <li><strong>Root on the server's host</strong>, or anyone who can read its keys volume, can read everything the server holds. On Linux the TLS key and the state key are files protected by permissions, not by hardware.</li>
     <li><strong>Malware running as your Windows user</strong> can unseal what DPAPI protects for that user. That is Windows' boundary, and the app doesn't pretend otherwise.</li>
-    <li><strong>The page's certificate can't be checked by a browser.</strong> Compare its fingerprint once with the line the server prints at start, or reach it through your tailnet.</li>
+    <li><strong>The page's own certificate can't be checked by a browser.</strong> With HTTPS Certificates turned on in Tailscale, open the page at the server's Tailscale name (<code>https://&lt;server&gt;.&lt;tailnet&gt;.ts.net</code>) and the browser checks Tailscale's certificate; Tailscale then lists that name in public certificate logs. Otherwise compare the fingerprint once with the line the server prints at start.</li>
     <li><strong>Backups are as strong as their password</strong>: Argon2id makes each guess cost time and memory but doesn't stop guessing, and a server backup holds the keys to every message. Use a long passphrase.</li>
     <li><strong>Every paired device is equal.</strong> Any of them can read every conversation and answer a Hermes approval, so remove devices you no longer use.</li>
     <li><strong>Link previews</strong> are fetched from your server, so a sender can learn its public address when the conversation is opened. Links from people who aren't in your contacts are previewed only when you ask.</li>
-    <li><strong>Image signatures.</strong> Server images are pinned by digest when promoted but not signed; the Linux package is.</li>
+    <li><strong>Image signatures.</strong> Unraid's own updates pull <code>latest</code> without checking its signature, as for any other Docker app; the signature limits what <code>latest</code> can be moved to. Anyone who can publish to the package directly, such as the owner's GitHub account, could still move it.</li>
   </ul>
 
   <h2 id="report">Reporting a problem</h2>
