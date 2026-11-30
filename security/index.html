@@ -172,7 +172,7 @@ p.more a::after{content:" \2192"}
   <h2 id="updates">Updates and where the code comes from</h2>
   <dl class="fields">
     <div><dt>Windows</dt><dd>Updates come only through the Microsoft Store, which checks the package's signature. <strong>Android</strong> updates come through Google Play.</dd></div>
-    <div><dt>The server image</dt><dd>It is built from pinned base images, with every dependency locked to an exact version and checked against its recorded hash. Dependencies are reviewed weekly and checked against known vulnerabilities before release. Each image is signed by the build that made it, and <code>latest</code> only ever points to a signed one.</dd></div>
+    <div><dt>The server image</dt><dd>It is built from pinned base images, with every dependency locked to an exact version and checked against its recorded hash. Dependencies are reviewed weekly and checked against known vulnerabilities before release. Each image is signed by the build that made it, and the release step moves <code>latest</code> only to a signed one.</dd></div>
     <div><dt>Linux and Proxmox installs</dt><dd>They update themselves only to a package signed with Wrenchware's release key. A package that isn't, or that doesn't match its checksum, is refused before the server is touched.</dd></div>
     <div><dt>The source</dt><dd>The source of the server and the service helpers is published with every release at <a href="https://github.com/wrenchware/message-link-source">github.com/wrenchware/message-link-source</a>.</dd></div>
   </dl>
