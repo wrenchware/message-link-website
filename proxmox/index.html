@@ -52,7 +52,12 @@
     <li><p>In the Proxmox web interface, select the node and open <strong>Shell</strong>. It's a root shell on the host.</p></li>
     <li>
       <p>Run:</p>
-<pre><code>bash -c "$(curl -fsSL https://github.com/wrenchware/message-link-source/releases/latest/download/install-proxmox.sh)"</code></pre>
+<pre><code>bash -c "$(curl -fsSL --proto '=https' --tlsv1.2 https://github.com/wrenchware/message-link-source/releases/latest/download/install-proxmox.sh)"</code></pre>
+      <p>To check the script's signature before it runs, use these lines instead:</p>
+<pre><code>curl -fsSLO --proto '=https' --tlsv1.2 https://github.com/wrenchware/message-link-source/releases/latest/download/install-proxmox.sh
+curl -fsSLO --proto '=https' --tlsv1.2 https://github.com/wrenchware/message-link-source/releases/latest/download/install-proxmox.sh.sig
+echo 'message-link-release ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIASDuy6t9lRx7d8PjcN7n7aYxvFR9AJkzDQA1z1huRWg' &gt; allowed-signers
+ssh-keygen -Y verify -f allowed-signers -I message-link-release -n message-link-script -s install-proxmox.sh.sig &lt; install-proxmox.sh &amp;&amp; bash install-proxmox.sh</code></pre>
     </li>
     <li>
       <p>Choose <strong>Default</strong> for the recommended settings, or <strong>Advanced</strong> to choose each one. Either way it shows what it's about to make and asks once more before it changes anything. The settings, with their defaults:</p>
